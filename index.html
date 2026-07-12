@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>John's Delicious Pizza — Factory Road, St. John's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --char:#1E140F;
+    --char-2:#2B1E17;
+    --crust:#F4E7CB;
+    --crust-soft:#FBF3E3;
+    --tomato:#D8432B;
+    --tomato-dark:#AD2F1C;
+    --ember:#E8902B;
+    --basil:#5B7A4A;
+    --line: rgba(244,231,203,0.16);
+    --shadow: 0 20px 40px -20px rgba(0,0,0,0.55);
+    --display: 'Fraunces', serif;
+    --body: 'Work Sans', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: var(--body);
+    background: var(--char);
+    color: var(--crust);
+    overflow-x:hidden;
+  }
+  img{max-width:100%; display:block;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  ::selection{background:var(--tomato); color:var(--crust-soft);}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--ember); outline-offset:3px;
+  }
+
+  /* ---------- texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(30,20,15,0.72); backdrop-filter: blur(10px);
+    border-bottom:1px solid transparent;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  header.scrolled{ border-color: var(--line); background:rgba(30,20,15,0.92); }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1180px; margin:0 auto; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:1.25rem; letter-spacing:.2px; }
+  .brand .dot{ width:10px; height:10px; border-radius:50%; background:var(--tomato); box-shadow:0 0 0 3px rgba(216,67,43,.25); }
+  .navlinks{ display:flex; gap:30px; list-style:none; font-size:0.92rem; letter-spacing:.02em; }
+  .navlinks a{ position:relative; padding:6px 2px; color:var(--crust); opacity:.85; }
+  .navlinks a:hover{ opacity:1; }
+  .navlinks a::after{ content:''; position:absolute; left:0; bottom:0; height:2px; width:0; background:var(--ember); transition:width .25s ease; }
+  .navlinks a:hover::after{ width:100%; }
+  .nav-cta{ display:flex; align-items:center; gap:12px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:11px 20px; border-radius:999px;
+    font-weight:600; font-size:.88rem; letter-spacing:.01em; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn-primary{ background:var(--tomato); color:var(--crust-soft); box-shadow: 0 10px 24px -10px rgba(216,67,43,.6); }
+  .btn-primary:hover{ transform:translateY(-2px); background:var(--tomato-dark); }
+  .btn-ghost{ border:1.5px solid var(--line); color:var(--crust); }
+  .btn-ghost:hover{ border-color:var(--ember); color:var(--ember); }
+  .btn-dark{ background:var(--char-2); color:var(--crust); border:1.5px solid var(--line); }
+  .btn-dark:hover{ border-color:var(--ember); }
+  .hamburger{ display:none; flex-direction:column; gap:5px; background:none; padding:6px; }
+  .hamburger span{ width:24px; height:2px; background:var(--crust); border-radius:2px; }
+  .mobile-menu{ display:none; flex-direction:column; gap:18px; padding:24px 28px 30px; background:var(--char-2); border-top:1px solid var(--line); }
+  .mobile-menu.open{ display:flex; }
+  .mobile-menu a{ font-size:1.05rem; }
+
+  /* ---------- section labels ---------- */
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--ember); margin-bottom:14px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--ember); }
+  h2.section-title{ font-family:var(--display); font-weight:700; font-size:clamp(2rem,4vw,2.9rem); line-height:1.08; letter-spacing:-.01em; }
+  section{ position:relative; }
+
+  /* torn-crust divider */
+  .crust-divider{ width:100%; height:46px; display:block; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:168px 0 90px;
+    background:
+      radial-gradient(circle at 85% 8%, rgba(232,144,43,0.16), transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(216,67,43,0.14), transparent 40%),
+      var(--char);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{ display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center; }
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:8px; background:var(--char-2); border:1px solid var(--line);
+    padding:8px 14px 8px 8px; border-radius:999px; font-size:.8rem; margin-bottom:26px; color:var(--crust);
+  }
+  .hero-badge .pulse{ width:8px; height:8px; border-radius:50%; background:#7CB86A; box-shadow:0 0 0 0 rgba(124,184,106,.6); animation:pulse 2s infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(124,184,106,.55);} 70%{box-shadow:0 0 0 8px rgba(124,184,106,0);} 100%{box-shadow:0 0 0 0 rgba(124,184,106,0);} }
+  h1.hero-title{
+    font-family:var(--display); font-weight:800; font-size:clamp(2.5rem,5.4vw,4.3rem); line-height:1.02; letter-spacing:-.015em;
+  }
+  h1.hero-title em{ font-style:italic; font-weight:500; color:var(--ember); }
+  .hero-sub{ margin-top:22px; font-size:1.08rem; line-height:1.65; color:var(--crust); opacity:.82; max-width:480px; }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:26px; margin-top:44px; padding-top:26px; border-top:1px solid var(--line); }
+  .hero-meta div{ display:flex; flex-direction:column; gap:4px; }
+  .hero-meta span.k{ font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ember); }
+  .hero-meta span.v{ font-size:.92rem; }
+
+  .hero-visual{ position:relative; display:flex; align-items:center; justify-content:center; }
+  .plate{
+    position:relative; width:min(100%,440px); aspect-ratio:1/1; border-radius:50%;
+    background: radial-gradient(circle at 32% 28%, #3a2a20, var(--char-2) 70%);
+    box-shadow: var(--shadow), inset 0 0 0 10px rgba(244,231,203,0.05);
+    display:flex; align-items:center; justify-content:center; animation: spinSlow 34s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .plate{ animation:none; } }
+  .plate img{ width:88%; height:88%; object-fit:cover; border-radius:50%; box-shadow:0 0 0 6px rgba(244,231,203,.08); }
+  @keyframes spinSlow{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+  .plate .pin{
+    position:absolute; top:-14px; right:24px; background:var(--tomato); color:var(--crust-soft); font-family:var(--mono);
+    font-size:.72rem; padding:10px 14px; border-radius:10px; transform:rotate(6deg); box-shadow:var(--shadow); animation-play-state:paused;
+  }
+  .plate-ring{ position:absolute; inset:-26px; border:1.5px dashed rgba(244,231,203,0.18); border-radius:50%; }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{ background:var(--tomato); color:var(--crust-soft); overflow:hidden; padding:13px 0; border-top:1px solid rgba(0,0,0,.15); border-bottom:1px solid rgba(0,0,0,.15); }
+  .marquee-track{ display:flex; gap:40px; white-space:nowrap; width:max-content; animation:scroll 26s linear infinite; }
+  .marquee span{ font-family:var(--mono); font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; }
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- MENU ---------- */
+  .menu{ padding:110px 0 60px; }
+  .menu-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom:40px; }
+  .menu-head p{ max-width:440px; color:var(--crust); opacity:.75; line-height:1.6; }
+
+  .tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:38px; }
+  .tab{
+    padding:10px 18px; border-radius:999px; border:1.5px solid var(--line); background:transparent; color:var(--crust);
+    font-size:.86rem; font-weight:600; opacity:.75; transition: all .2s ease;
+  }
+  .tab:hover{ opacity:1; border-color:var(--ember); }
+  .tab.active{ background:var(--crust); color:var(--char); opacity:1; border-color:var(--crust); }
+
+  .menu-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .item{ display:none; }
+  .item.show{ display:flex; }
+  .item{
+    flex-direction:column; background:var(--char-2); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+    position:relative; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .item:hover{ transform:translateY(-5px); box-shadow:var(--shadow); border-color:rgba(232,144,43,.4); }
+  .item .thumb{ height:180px; overflow:hidden; position:relative; }
+  .item .thumb img{ width:100%; height:100%; object-fit:cover; transition: transform .5s ease; }
+  .item:hover .thumb img{ transform:scale(1.07); }
+  .item .tag{ position:absolute; top:12px; left:12px; background:rgba(30,20,15,0.82); color:var(--ember); font-family:var(--mono); font-size:.65rem; text-transform:uppercase; letter-spacing:.08em; padding:5px 9px; border-radius:6px; }
+  .item .body{ padding:18px 18px 20px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .item h3{ font-family:var(--display); font-weight:600; font-size:1.12rem; }
+  .item p{ font-size:.86rem; color:var(--crust); opacity:.68; line-height:1.5; flex:1; }
+  .item .row{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+  .price{ font-family:var(--mono); font-size:1rem; color:var(--crust-soft); }
+  .price::before{ content:'EC$'; font-size:.65rem; color:var(--ember); margin-right:2px; vertical-align:middle; }
+  .add-btn{
+    width:38px; height:38px; border-radius:50%; background:var(--tomato); color:var(--crust-soft); font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center; transition: transform .18s ease, background .18s ease;
+  }
+  .add-btn:hover{ transform:scale(1.1) rotate(90deg); background:var(--tomato-dark); }
+  .add-btn.added{ background:var(--basil); }
+
+  /* ---------- GALLERY ---------- */
+  .gallery{ padding:80px 0 100px; }
+  .gallery-grid{ display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:150px; gap:14px; margin-top:38px; }
+  .gallery-grid figure{ overflow:hidden; border-radius:14px; position:relative; }
+  .gallery-grid figure img{ width:100%; height:100%; object-fit:cover; transition:transform .5s ease, filter .4s ease; filter:saturate(.92) brightness(.94); }
+  .gallery-grid figure:hover img{ transform:scale(1.08); filter:saturate(1.1) brightness(1); }
+  .gallery-grid figure figcaption{
+    position:absolute; left:0; right:0; bottom:0; padding:14px; font-size:.78rem; font-family:var(--mono);
+    background:linear-gradient(to top, rgba(0,0,0,.75), transparent); color:var(--crust-soft); opacity:0; transition:opacity .3s ease;
+  }
+  .gallery-grid figure:hover figcaption{ opacity:1; }
+  .g1{ grid-column:span 2; grid-row:span 2; }
+  .g2{ grid-column:span 2; }
+  .g6{ grid-column:span 2; }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .reviews{ padding:80px 0 100px; background:var(--char-2); position:relative; }
+  .rating-badge{ display:flex; align-items:center; gap:16px; margin-bottom:44px; flex-wrap:wrap; }
+  .rating-badge .stars{ color:var(--ember); font-size:1.3rem; letter-spacing:2px; }
+  .rating-badge .num{ font-family:var(--display); font-size:1.6rem; font-weight:700; }
+  .rating-badge .sub{ font-size:.85rem; opacity:.65; }
+  .review-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .ticket{
+    background:var(--crust-soft); color:var(--char); border-radius:6px; padding:24px 22px; position:relative;
+    box-shadow:var(--shadow); transform:rotate(var(--r,0deg));
+  }
+  .ticket:nth-child(1){ --r:-1.4deg; } .ticket:nth-child(2){ --r:0.8deg; } .ticket:nth-child(3){ --r:-0.5deg; }
+  .ticket::before, .ticket::after{ content:''; position:absolute; top:0; bottom:0; width:16px; background:radial-gradient(circle, var(--char-2) 60%, transparent 62%); background-size:16px 26px; background-repeat:repeat-y; }
+  .ticket::before{ left:-8px; } .ticket::after{ right:-8px; }
+  .ticket .quote{ font-family:var(--display); font-size:1.02rem; line-height:1.5; font-style:italic; }
+  .ticket .who{ margin-top:16px; font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; opacity:.6; display:flex; justify-content:space-between; }
+
+  /* ---------- LOCATION ---------- */
+  .location{ padding:100px 0; }
+  .loc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:stretch; margin-top:40px; }
+  .map-frame{ border-radius:18px; overflow:hidden; border:1px solid var(--line); min-height:380px; filter:grayscale(.15) contrast(1.05); }
+  .map-frame iframe{ width:100%; height:100%; min-height:380px; border:0; }
+  .loc-card{ background:var(--char-2); border:1px solid var(--line); border-radius:18px; padding:36px; display:flex; flex-direction:column; gap:22px; justify-content:center; }
+  .loc-row{ display:flex; gap:16px; align-items:flex-start; }
+  .loc-row .ic{ width:42px; height:42px; border-radius:12px; background:rgba(232,144,43,.12); color:var(--ember); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.1rem; }
+  .loc-row h4{ font-family:var(--display); font-size:1.02rem; margin-bottom:4px; }
+  .loc-row p{ font-size:.88rem; opacity:.72; line-height:1.55; }
+  .hours-table{ width:100%; font-size:.85rem; border-top:1px solid var(--line); margin-top:4px; padding-top:14px; }
+  .hours-table div{ display:flex; justify-content:space-between; padding:5px 0; opacity:.8; }
+  .hours-table div span:last-child{ font-family:var(--mono); }
+
+  /* ---------- ORDER / CONTACT ---------- */
+  .order{ padding:0 0 110px; }
+  .order-panel{
+    background:linear-gradient(135deg, var(--tomato), var(--tomato-dark)); border-radius:26px; padding:56px; position:relative; overflow:hidden;
+    display:grid; grid-template-columns:1fr 1fr; gap:50px;
+  }
+  .order-panel::after{ content:''; position:absolute; right:-60px; bottom:-60px; width:260px; height:260px; border-radius:50%; border:2px dashed rgba(255,255,255,.25); }
+  .order-panel h2{ font-family:var(--display); font-size:clamp(1.8rem,3vw,2.4rem); font-weight:700; color:var(--crust-soft); line-height:1.1; }
+  .order-panel p.lead{ color:rgba(255,255,255,.85); margin-top:14px; max-width:380px; line-height:1.6; }
+  .order-actions{ display:flex; gap:14px; margin-top:28px; flex-wrap:wrap; }
+  .order-actions .btn-primary{ background:var(--char); }
+  .order-actions .btn-primary:hover{ background:#000; }
+
+  form.contact-form{ display:flex; flex-direction:column; gap:14px; background:rgba(30,20,15,0.25); padding:26px; border-radius:16px; backdrop-filter:blur(6px); }
+  form.contact-form input, form.contact-form textarea{
+    width:100%; padding:13px 15px; border-radius:10px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.92);
+    font-family:var(--body); font-size:.9rem; color:var(--char);
+  }
+  form.contact-form textarea{ resize:vertical; min-height:80px; }
+  form.contact-form label{ font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--crust-soft); margin-bottom:-8px; }
+  .form-note{ font-size:.76rem; color:rgba(255,255,255,.75); margin-top:2px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding:56px 0 30px; border-top:1px solid var(--line); }
+  .foot-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:30px; }
+  .foot-brand{ font-family:var(--display); font-weight:700; font-size:1.3rem; }
+  .foot-cols{ display:flex; gap:60px; flex-wrap:wrap; }
+  .foot-cols h5{ font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; color:var(--ember); margin-bottom:14px; }
+  .foot-cols a, .foot-cols p{ display:block; font-size:.88rem; opacity:.75; margin-bottom:9px; }
+  .foot-cols a:hover{ opacity:1; color:var(--ember); }
+  .foot-bottom{ margin-top:44px; padding-top:22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:.78rem; opacity:.55; }
+  .socials{ display:flex; gap:12px; }
+  .socials a{ width:36px; height:36px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:.85rem; }
+  .socials a:hover{ border-color:var(--ember); color:var(--ember); }
+
+  /* ---------- CART ---------- */
+  .cart-fab{
+    position:fixed; bottom:26px; right:26px; z-index:120; background:var(--tomato); color:var(--crust-soft);
+    width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 30px -10px rgba(216,67,43,.7); font-size:1.5rem; transition:transform .2s ease;
+  }
+  .cart-fab:hover{ transform:scale(1.08); }
+  .cart-fab .count{
+    position:absolute; top:-4px; right:-4px; background:var(--char); color:var(--crust-soft); font-family:var(--mono);
+    font-size:.68rem; min-width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--char);
+  }
+  .cart-panel{
+    position:fixed; top:0; right:-420px; width:min(100%,400px); height:100%; background:var(--char-2); z-index:130;
+    box-shadow:-20px 0 50px rgba(0,0,0,.4); transition:right .32s ease; display:flex; flex-direction:column; border-left:1px solid var(--line);
+  }
+  .cart-panel.open{ right:0; }
+  .cart-head{ display:flex; justify-content:space-between; align-items:center; padding:24px 24px 18px; border-bottom:1px solid var(--line); }
+  .cart-head h3{ font-family:var(--display); font-size:1.2rem; }
+  .cart-close{ background:none; color:var(--crust); font-size:1.3rem; }
+  .cart-items{ flex:1; overflow-y:auto; padding:18px 24px; display:flex; flex-direction:column; gap:16px; }
+  .cart-empty{ opacity:.55; font-size:.9rem; text-align:center; margin-top:40px; }
+  .cart-row{ display:flex; gap:12px; align-items:center; }
+  .cart-row img{ width:52px; height:52px; border-radius:10px; object-fit:cover; }
+  .cart-row .info{ flex:1; }
+  .cart-row .info h4{ font-size:.88rem; font-family:var(--body); font-weight:600; }
+  .cart-row .info span{ font-family:var(--mono); font-size:.78rem; opacity:.7; }
+  .qty-ctrl{ display:flex; align-items:center; gap:8px; }
+  .qty-ctrl button{ width:24px; height:24px; border-radius:50%; background:var(--char); color:var(--crust); font-size:.9rem; }
+  .cart-foot{ padding:22px 24px 26px; border-top:1px solid var(--line); }
+  .cart-total{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:1rem; margin-bottom:16px; }
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:125; opacity:0; pointer-events:none; transition:opacity .3s ease; }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--crust-soft); color:var(--char);
+    padding:12px 22px; border-radius:999px; font-size:.85rem; font-weight:600; z-index:140; opacity:0; transition:all .3s ease; box-shadow:var(--shadow);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .hero .wrap{ grid-template-columns:1fr; }
+    .hero{ padding-top:140px; }
+    .hero-visual{ order:-1; margin-bottom:10px; }
+    .plate{ width:280px; }
+    .menu-grid{ grid-template-columns:repeat(2,1fr); }
+    .gallery-grid{ grid-template-columns:repeat(2,1fr); grid-auto-rows:140px; }
+    .g1{ grid-column:span 2; grid-row:span 1; }
+    .review-grid{ grid-template-columns:1fr; }
+    .loc-grid{ grid-template-columns:1fr; }
+    .order-panel{ grid-template-columns:1fr; padding:36px 26px; }
+    .navlinks{ display:none; }
+    .nav-cta .btn-ghost{ display:none; }
+    .hamburger{ display:flex; }
+    .foot-grid{ flex-direction:column; }
+  }
+  @media (max-width:600px){
+    .menu-grid{ grid-template-columns:1fr; }
+    .gallery-grid{ grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header id="siteHeader">
+  <nav>
+    <a href="#top" class="brand"><span class="dot"></span> John's Delicious Pizza</a>
+    <ul class="navlinks">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#location">Location</a></li>
+      <li><a href="#order">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="tel:+12687345555" class="btn btn-ghost">Call Now</a>
+      <a href="#menu" class="btn btn-primary">Order Now</a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#location">Location</a>
+    <a href="#order">Contact</a>
+    <a href="tel:+12687345555" class="btn btn-primary" style="justify-content:center">Call +1 268-734-5555</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="hero-badge"><span class="pulse"></span> Open now · 10:30 AM – 12:00 AM</div>
+        <h1 class="hero-title">Wood-fired pizza,<br> <em>island style,</em><br>since Factory Road.</h1>
+        <p class="hero-sub">Hand-tossed pizza, roast chicken, loaded burgers, shawarma and shisha — the late-night favorite in St. John's, Antigua. Fresh dough, real flavor, no shortcuts.</p>
+        <div class="hero-actions">
+          <a href="#menu" class="btn btn-primary">See the Menu</a>
+          <a href="tel:+12687345555" class="btn btn-dark">📞 (268) 734-5555</a>
+        </div>
+        <div class="hero-meta">
+          <div><span class="k">Address</span><span class="v">Factory Rd, St. John's, Antigua</span></div>
+          <div><span class="k">Rated</span><span class="v">★★★★☆ Locally loved</span></div>
+          <div><span class="k">Serving</span><span class="v">Pizza · Burgers · Shisha</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="plate-ring"></div>
+        <div class="plate">
+          <img src="https://images.pexels.com/photos/803290/pexels-photo-803290.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Fresh pepperoni pizza with mushrooms and jalapeños on a wooden board">
+          <div class="pin">Fresh out<br>the oven 🔥</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>🍕 WOOD-FIRED PIZZA</span><span>🍗 ROAST CHICKEN</span><span>🌯 SHAWARMA</span><span>🍔 BURGERS</span><span>💨 HOOKAH & SHISHA</span><span>📍 FACTORY ROAD, ST. JOHN'S</span>
+      <span>🍕 WOOD-FIRED PIZZA</span><span>🍗 ROAST CHICKEN</span><span>🌯 SHAWARMA</span><span>🍔 BURGERS</span><span>💨 HOOKAH & SHISHA</span><span>📍 FACTORY ROAD, ST. JOHN'S</span>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <section class="menu" id="menu">
+    <div class="wrap">
+      <div class="menu-head">
+        <div>
+          <div class="eyebrow">The Menu</div>
+          <h2 class="section-title">Tonight's order board</h2>
+        </div>
+        <p>Every pizza is stretched by hand and baked to order. Tap a category, tap the + to add — then call or WhatsApp your order straight from the cart.</p>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="pizza">🍕 Pizza</button>
+        <button class="tab" data-cat="sandwiches">🌯 Sandwiches</button>
+        <button class="tab" data-cat="chicken">🍗 Roast Chicken</button>
+        <button class="tab" data-cat="burgers">🍔 Burgers</button>
+        <button class="tab" data-cat="meals">🍽️ Meals & Combos</button>
+        <button class="tab" data-cat="hookah">💨 Hookah</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery" id="gallery">
+    <div class="wrap">
+      <div class="eyebrow">From the Kitchen</div>
+      <h2 class="section-title">A closer look at the good stuff</h2>
+      <div class="gallery-grid">
+        <figure class="g1"><img src="https://images.pexels.com/photos/33593002/pexels-photo-33593002.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Gourmet pizza with diverse toppings on a rustic wooden table"><figcaption>Gourmet pie, fresh off the board</figcaption></figure>
+        <figure><img src="https://images.pexels.com/photos/19247562/pexels-photo-19247562.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Close-up of a juicy cheeseburger with melted cheese"><figcaption>Classic Cheeseburger</figcaption></figure>
+        <figure><img src="https://images.pexels.com/photos/17462036/pexels-photo-17462036.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Whole roasted chicken on a plate with fresh greens"><figcaption>Whole Roast Chicken</figcaption></figure>
+        <figure class="g2"><img src="https://images.pexels.com/photos/28897047/pexels-photo-28897047.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Shawarma wraps with fresh lettuce, tomato and sauce"><figcaption>Chicken Shawarma Wrap</figcaption></figure>
+        <figure><img src="https://images.pexels.com/photos/12932266/pexels-photo-12932266.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Pepperoni pizza on a rustic wooden table"><figcaption>Pepperoni Supreme</figcaption></figure>
+        <figure class="g6"><img src="https://images.pexels.com/photos/31711052/pexels-photo-31711052.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Cozy hookah lounge corner with warm ambient lighting"><figcaption>Hookah corner, weekend vibes</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviews" id="reviews">
+    <div class="wrap">
+      <div class="eyebrow">What St. John's is saying</div>
+      <h2 class="section-title" style="margin-bottom:26px;">Straight from the customers</h2>
+      <div class="rating-badge">
+        <span class="stars">★★★★☆</span>
+        <span class="num">86%</span>
+        <span class="sub">of reviewers recommend John's Delicious Pizza</span>
+      </div>
+      <div class="review-grid">
+        <div class="ticket">
+          <p class="quote">"Great tasting food with a wide selection — the chicken shawarma is my go-to, and it's my regular late-night spot."</p>
+          <div class="who"><span>— Local Guide</span><span>★★★★★</span></div>
+        </div>
+        <div class="ticket">
+          <p class="quote">"Friendly, upbeat staff and a fun atmosphere. Good service and the wings are worth ordering."</p>
+          <div class="who"><span>— Verified Customer</span><span>★★★★☆</span></div>
+        </div>
+        <div class="ticket">
+          <p class="quote">"Solid pizza with plenty of topping options — a dependable stop whenever the craving hits."</p>
+          <div class="who"><span>— Neighborhood Regular</span><span>★★★★☆</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="location" id="location">
+    <div class="wrap">
+      <div class="eyebrow">Find Us</div>
+      <h2 class="section-title">Factory Road, St. John's</h2>
+      <div class="loc-grid">
+        <div class="map-frame">
+          <iframe src="https://www.google.com/maps?q=17.1170228,-61.8217762&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map location of John's Delicious Pizza on Factory Road, St. John's, Antigua"></iframe>
+        </div>
+        <div class="loc-card">
+          <div class="loc-row">
+            <div class="ic">📍</div>
+            <div><h4>Address</h4><p>Factory Rd, St. John's, Antigua and Barbuda<br>(Plus code 458H+R75)</p></div>
+          </div>
+          <div class="loc-row">
+            <div class="ic">📞</div>
+            <div><h4>Phone</h4><p>+1 (268) 734-5555</p></div>
+          </div>
+          <div class="loc-row">
+            <div class="ic">🕒</div>
+            <div>
+              <h4>Hours</h4>
+              <div class="hours-table">
+                <div><span>Monday – Sunday</span><span>10:30 AM – 12:00 AM</span></div>
+              </div>
+            </div>
+          </div>
+          <a href="https://maps.app.goo.gl/QVuiZ3QvTwATFKmj8" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center; margin-top:6px;">Get Directions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDER / CONTACT -->
+  <section class="order" id="order">
+    <div class="wrap">
+      <div class="order-panel">
+        <div>
+          <div class="eyebrow" style="color:var(--crust-soft); opacity:.85;">Ready when you are</div>
+          <h2>Call it in, or send us a message.</h2>
+          <p class="lead">Fastest way to order is a phone call — we'll have it ready for pickup, or ask about delivery to your area.</p>
+          <div class="order-actions">
+            <a href="tel:+12687345555" class="btn btn-primary">📞 Call (268) 734-5555</a>
+            <a href="#menu" class="btn btn-dark" style="background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:#fff;">Browse Menu</a>
+          </div>
+        </div>
+        <form class="contact-form" onsubmit="event.preventDefault(); showToast('Thanks! We\'ll get back to you shortly.'); this.reset();">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" type="text" placeholder="Your name" required>
+          <label for="cf-phone">Phone</label>
+          <input id="cf-phone" type="tel" placeholder="Your phone number" required>
+          <label for="cf-msg">Message</label>
+          <textarea id="cf-msg" placeholder="Tell us what you'd like to order or ask"></textarea>
+          <button type="submit" class="btn btn-dark" style="justify-content:center; margin-top:4px;">Send Message</button>
+          <p class="form-note">This form is a demo — for real orders, please call us directly.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">John's Delicious Pizza</div>
+        <p style="opacity:.65; font-size:.85rem; margin-top:10px; max-width:260px;">Wood-fired pizza and island favorites on Factory Road since day one.</p>
+        <div class="socials" style="margin-top:18px;">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h5>Explore</h5>
+          <a href="#menu">Menu</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#location">Location</a>
+        </div>
+        <div>
+          <h5>Contact</h5>
+          <p>Factory Rd, St. John's, Antigua</p>
+          <a href="tel:+12687345555">+1 (268) 734-5555</a>
+          <p>Daily 10:30 AM – 12:00 AM</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 John's Delicious Pizza. All rights reserved.</span>
+      <span>Built with 🍕 in St. John's, Antigua</span>
+    </div>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="overlay"></div>
+<button class="cart-fab" id="cartFab" aria-label="Open cart">🛒<span class="count" id="cartCount">0</span></button>
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <h3>Your Order</h3>
+    <button class="cart-close" id="cartClose" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <p class="cart-empty">Your cart is empty — add something delicious!</p>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">EC$0</span></div>
+    <a href="tel:+12687345555" class="btn btn-primary" style="width:100%; justify-content:center;">📞 Call to Confirm Order</a>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------------- data ----------------
+  const MENU = {
+    pizza: [
+      {n:"Margherita Classic", d:"San Marzano tomato, fresh mozzarella, basil, olive oil.", p:28, img:"803290", tag:"12-inch"},
+      {n:"Pepperoni Supreme", d:"Double pepperoni, mozzarella, oregano, tomato base.", p:34, img:"12932266", tag:"12-inch"},
+      {n:"BBQ Chicken Island", d:"Jerk-spiced chicken, bbq drizzle, red onion, cheddar-mozzarella blend.", p:36, img:"7362684", tag:"12-inch"},
+      {n:"Veggie Garden", d:"Peppers, mushroom, black olives, sweet corn, mozzarella.", p:30, img:"7813570", tag:"12-inch"},
+      {n:"Meat Lovers", d:"Pepperoni, ham, sausage, bacon, extra mozzarella.", p:38, img:"4394612", tag:"12-inch"},
+      {n:"Loaded Slice Box", d:"Assorted slices boxed fresh — great for sharing on the go.", p:26, img:"6151203", tag:"Box"}
+    ],
+    sandwiches: [
+      {n:"Chicken Shawarma Sandwich", d:"Marinated chicken, garlic sauce, pickles, warm pita.", p:12, img:"28897047", tag:"Fan Favorite"},
+      {n:"Beef Shawarma Wrap", d:"Slow-spiced beef, tahini, fresh vegetables, tight wrap.", p:14, img:"28897047", tag:"Wrap"},
+      {n:"Grilled Chicken Sub", d:"Grilled chicken breast, lettuce, tomato, house mayo.", p:13, img:"16892378", tag:"Sub"}
+    ],
+    chicken: [
+      {n:"Quarter Roast Chicken & Fries", d:"Slow-roasted quarter chicken, seasoned fries, side slaw.", p:16, img:"17462036", tag:"Quarter"},
+      {n:"Half Roast Chicken & Fries", d:"Half chicken roasted island-style, fries, side slaw.", p:26, img:"19259179", tag:"Half"},
+      {n:"Whole Roast Chicken (Family)", d:"Whole roasted chicken, herbs, two large sides — feeds the table.", p:45, img:"698308", tag:"Family Size"}
+    ],
+    burgers: [
+      {n:"Classic Cheeseburger", d:"Beef patty, cheddar, lettuce, tomato, house sauce.", p:15, img:"19247562", tag:"Classic"},
+      {n:"Double Bacon Burger", d:"Double beef patty, crispy bacon, melted cheese, brioche bun.", p:20, img:"19247582", tag:"Double"},
+      {n:"Island Spice Burger", d:"Beef patty, jerk mayo, grilled pineapple, pepper jack.", p:18, img:"5554607", tag:"Spicy"}
+    ],
+    meals: [
+      {n:"Wing Combo (8pc) & Fries", d:"Eight seasoned wings, fries, dip of your choice.", p:22, img:"16892378", tag:"Combo"},
+      {n:"Family Pizza & Wings Bundle", d:"Large pizza plus 8 wings — built for sharing.", p:65, img:"5903172", tag:"Bundle"}
+    ],
+    hookah: [
+      {n:"Single Hookah Session", d:"Your choice of flavor, freshly packed and served.", p:35, img:"31711052", tag:"Shisha"},
+      {n:"Premium Double-Apple Hookah", d:"Classic double-apple blend, extra coals included.", p:40, img:"31711052", tag:"Premium"}
+    ]
+  };
+  const IMG = id => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=600`;
+
+  const grid = document.getElementById('menuGrid');
+  const tabs = document.getElementById('tabs');
+  let currentCat = 'pizza';
+
+  function renderMenu(){
+    grid.innerHTML = '';
+    Object.keys(MENU).forEach(cat=>{
+      MENU[cat].forEach((item, idx)=>{
+        const el = document.createElement('div');
+        el.className = 'item' + (cat===currentCat ? ' show' : '');
+        el.dataset.cat = cat;
+        const id = `${cat}-${idx}`;
+        el.innerHTML = `
+          <div class="thumb"><span class="tag">${item.tag}</span><img src="${IMG(item.img)}" alt="${item.n}" loading="lazy"></div>
+          <div class="body">
+            <h3>${item.n}</h3>
+            <p>${item.d}</p>
+            <div class="row">
+              <span class="price">${item.p}</span>
+              <button class="add-btn" data-id="${id}" data-name="${item.n}" data-price="${item.p}" data-img="${IMG(item.img)}" aria-label="Add ${item.n} to cart">+</button>
+            </div>
+          </div>`;
+        grid.appendChild(el);
+      });
+    });
+    attachAddButtons();
+  }
+
+  tabs.addEventListener('click', e=>{
+    const btn = e.target.closest('.tab');
+    if(!btn) return;
+    tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    grid.querySelectorAll('.item').forEach(it=>{
+      it.classList.toggle('show', it.dataset.cat === currentCat);
+    });
+  });
+
+  // ---------------- cart ----------------
+  let cart = {};
+
+  function attachAddButtons(){
+    document.querySelectorAll('.add-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const {id, name, price, img} = btn.dataset;
+        if(!cart[id]) cart[id] = {name, price:parseFloat(price), img, qty:0};
+        cart[id].qty += 1;
+        btn.classList.add('added');
+        setTimeout(()=>btn.classList.remove('added'), 400);
+        renderCart();
+        showToast(`${name} added to cart`);
+      });
+    });
+  }
+
+  function renderCart(){
+    const items = Object.entries(cart);
+    const cartItemsEl = document.getElementById('cartItems');
+    const countEl = document.getElementById('cartCount');
+    const totalEl = document.getElementById('cartTotal');
+    const totalQty = items.reduce((s,[,v])=>s+v.qty,0);
+    countEl.textContent = totalQty;
+
+    if(items.length === 0){
+      cartItemsEl.innerHTML = '<p class="cart-empty">Your cart is empty — add something delicious!</p>';
+      totalEl.textContent = 'EC$0';
+      return;
+    }
+
+    let total = 0;
+    cartItemsEl.innerHTML = items.map(([id, v])=>{
+      total += v.qty * v.price;
+      return `
+        <div class="cart-row">
+          <img src="${v.img}" alt="${v.name}">
+          <div class="info">
+            <h4>${v.name}</h4>
+            <span>EC$${v.price} × ${v.qty}</span>
+          </div>
+          <div class="qty-ctrl">
+            <button data-id="${id}" data-act="minus" aria-label="Remove one ${v.name}">−</button>
+            <span>${v.qty}</span>
+            <button data-id="${id}" data-act="plus" aria-label="Add one more ${v.name}">+</button>
+          </div>
+        </div>`;
+    }).join('');
+    totalEl.textContent = `EC$${total}`;
+
+    cartItemsEl.querySelectorAll('.qty-ctrl button').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const id = b.dataset.id;
+        if(b.dataset.act === 'plus') cart[id].qty += 1;
+        else { cart[id].qty -= 1; if(cart[id].qty <= 0) delete cart[id]; }
+        renderCart();
+      });
+    });
+  }
+
+  const cartFab = document.getElementById('cartFab');
+  const cartPanel = document.getElementById('cartPanel');
+  const overlay = document.getElementById('overlay');
+  const cartClose = document.getElementById('cartClose');
+
+  function openCart(){ cartPanel.classList.add('open'); overlay.classList.add('show'); }
+  function closeCart(){ cartPanel.classList.remove('open'); overlay.classList.remove('show'); }
+  cartFab.addEventListener('click', openCart);
+  cartClose.addEventListener('click', closeCart);
+  overlay.addEventListener('click', ()=>{ closeCart(); closeMobileMenu(); });
+
+  // ---------------- toast ----------------
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // ---------------- header scroll ----------------
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', ()=>{
+    header.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // ---------------- mobile menu ----------------
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  function closeMobileMenu(){ mobileMenu.classList.remove('open'); }
+  hamburger.addEventListener('click', ()=> mobileMenu.classList.toggle('open'));
+  mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeMobileMenu));
+
+  // ---------------- init ----------------
+  renderMenu();
+  renderCart();
+</script>
+</body>
+</html>
